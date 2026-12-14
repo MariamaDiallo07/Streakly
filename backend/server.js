@@ -11,7 +11,7 @@ import bcrypt from "bcryptjs";
 const app  = express();
 
 
-app.use(cors());
+app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:5173" }));
 app.use(express.json()) // this one allow to parse the json body into req.body
 
 app.use("/api/auth", authRoutes);
