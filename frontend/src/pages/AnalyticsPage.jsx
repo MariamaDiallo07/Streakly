@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import "./AnalyticsPage.css"
-import { supabase } from "../supabase"
+import { api } from "../api"
 
 
 export default function AnalyticsPage () {
@@ -9,41 +9,20 @@ export default function AnalyticsPage () {
     const [profile,setProfile] = useState(null)
     const [doneTodayCount,setDoneTodayCount] = useState(0)
 
-    async function fetchHabits() {
-        const {data: {user}} = await supabase.auth.getUser()
-        const {data,error}  = await supabase.from('habits').select('*').eq('user_id',user.id)
-        if(error) {
-            console.log(error)
-        } else {
-            setHabits(data)
-        }
-        
-    }
-    async function fetchProfile() {
-        const {data: {user}} = await supabase.auth.getUser()
-        const {data} = await supabase.from('profiles')
-        .select('*')
-        .eq('id',user.id)
-        .single()
-        setProfile(data)
-    }
+async function loadData() {
+  const [habitsData, profileData, todayIds] = await Promise.all([
+    api("/habits"),
+    api("/me"),
+    api("/completions/today"),
+  ])
+  setHabits(habitsData)
+  setProfile(profileData)
+  setDoneTodayCount(todayIds.length)
+}
 
-    async function fetchTodayCount() {
-       const {data: {user}} = await supabase.auth.getUser()
-       const today = new Date().toISOString().split('T')[0]
-       const {data} = await supabase
-        .from('completions')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('completion_date', today)
-        setDoneTodayCount(data.length)
-
-    }
-    useEffect(() => {
-        fetchHabits()
-        fetchProfile()
-        fetchTodayCount()
-    },[])
+useEffect(() => {
+  loadData()
+}, [])
 
     return (
 <div className="analytics-page">

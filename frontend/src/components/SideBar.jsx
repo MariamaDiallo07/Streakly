@@ -1,20 +1,16 @@
 import { NavLink } from "react-router-dom"
 import { useEffect,useState } from "react"
-import { supabase } from "../supabase"
+import { api } from "../api"
 import "./Sidebar.css"
 
 
 export default function SideBar() {
     const [profile,setProfile] = useState(null)
     const [email,setEmail] = useState('')
-    async function fetchProfile() {
-        const {data: {user}} = await supabase.auth.getUser()
-        const {data} = await supabase.from('profiles')
-        .select('*')
-        .eq('id',user.id)
-        .single()
-        setProfile(data)
-    }
+async function fetchProfile() {
+  const data = await api("/me")
+  setProfile(data)
+}
     useEffect(()=> {
         fetchProfile()
     },[])

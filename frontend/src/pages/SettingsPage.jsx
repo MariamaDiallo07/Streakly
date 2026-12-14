@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import { useState,useEffect } from "react"
-import { supabase } from "../supabase"
+import { api } from "../api"
 import './SettingsPage.css'
 
 export default function SettingsPage() {
@@ -8,28 +8,29 @@ export default function SettingsPage() {
     const [profile,setProfile] = useState(null)
     const [email,setEmail] = useState('')
     const [newPassword,setNewPassword] = useState('')
-    async function fetchUser() {
-        const {data: {user}} = await supabase.auth.getUser()
-        const {data} = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id',user.id)
-        .single()
-        setProfile(data)
-        setEmail(user.email)
-    }
+async function fetchUser() {
+  const data = await api("/me")
+  setProfile(data)
+  setEmail(data.email)
+}
+
 useEffect(() => {
     fetchUser()
 },[])
-    async function handleUpdateNewPassword() {
-        await supabase.auth.updateUser({ password: newPassword })
-        setNewPassword('')
-    }
+async function handleUpdateNewPassword() {
+  try {
+    await api("/me/password", { method: "PUT", body: { newPassword } })
+    setNewPassword('')
+    alert("Password updated")
+  } catch (err) {
+    alert(err.message)
+  }
+}
 
-     async function handleAction() {
-        await supabase.auth.signOut()
-        navigate("/login")
-    }
+function handleAction() {
+  localStorage.removeItem("token")
+  navigate("/login")
+}
     return (
 <div className="settings-page">
     <p style={{fontSize:'11px', color:'var(--text-muted)', marginBottom:'4px'}}>Manage your account</p>

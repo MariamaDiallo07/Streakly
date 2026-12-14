@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+model User {
+  id          Int          @id @default(autoincrement())
+  email       String       @unique
+  password    String
+  username    String
+  xp          Int          @default(0)
+  level       Int          @default(1)
+  createdAt   DateTime     @default(now())
+  habits      Habit[]
+  completions Completion[]
+}
+
+model Habit {
+  id          Int          @id @default(autoincrement())
+  name        String
+  color       String       @default("#4CAF50")
+  streak      Int          @default(0)
+  rate        Int          @default(0)
+  createdAt   DateTime     @default(now())
+  userId      Int
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions Completion[]
+}
+
+model Completion {
+  id      Int      @id @default(autoincrement())
+  date    DateTime @db.Date
+  habitId Int
+  userId  Int
+  habit   Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+}

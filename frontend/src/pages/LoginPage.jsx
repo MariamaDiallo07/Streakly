@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { supabase } from "../supabase"
+import { api } from "../api"
 import { useNavigate } from "react-router-dom"
 import "./LoginPage.css"
 
@@ -22,36 +22,18 @@ export default function LoginPage() {
     //     console.log(`Your password is: ${password}`)
 
     // }
-    async function handleLogin() {
-        if(isSignup) { 
-            const {data,error} = await supabase.auth.signUp({email,password})
-            if(error) {
-                setErrorMsg(error.message)
-            } else {
-                console.log(data)
-                await supabase.from('profiles').insert({
-                    id: data.user.id,
-                    username: name
-                })
-                navigate('/today')
-            }
-        } else {
-            // so here the default behavior is login
-            const {data, error} =  await supabase.auth.signInWithPassword({email,password})
-            if(error) {
-               setErrorMsg(error.message)
-
-            } else {
-                console.log(data)
-                navigate('/today')
-
-            }
-        }
-                
-
-        
-        
-    }
+async function handleLogin() {
+  setErrorMsg("")
+  try {
+    const path = isSignup ? "/auth/register" : "/auth/login"
+    const body = isSignup ? { email, password, username: name } : { email, password }
+    const data = await api(path, { method: "POST", body })
+    localStorage.setItem("token", data.token)
+    navigate("/today")
+  } catch (err) {
+    setErrorMsg(err.message)
+  }
+}
 
     return (
         <div className="login-page" >

@@ -1,6 +1,6 @@
 import HabitRow from "../components/HabitRow"
 import { useState,useEffect } from "react"
-import { supabase } from "../supabase"
+import { api } from "../api"
 import "./AllHabitsPage.css"
 
 
@@ -27,64 +27,33 @@ export default function AllHabitsPage() {
     const filteredHabits = habits.filter((habit) => {
         return habit.name.includes(searchQuery)
     })
-    async function fetchHabits() {
-        const {data:{user}} = await supabase.auth.getUser()
-        const {data,error} = await supabase.from('habits').select('*').eq('user_id',user.id)
-        if(error) {
-            console.log(error)
-        } else {
-            setHabits(data)
-        }
-        
-    }
+async function fetchHabits() {
+  const data = await api("/habits")
+  setHabits(data)
+}
     useEffect(() => {
         fetchHabits()
     },[])
 
-    async function handleDelete(id) {
-        // setHabits(
-        //     habits.filter((habit) => {
-        //      if (habit.id !== id) {
-        //         return habit
-        //      }
-        // })
-        // )
-        await supabase.from('habits').delete().eq('id',id)
-        await fetchHabits()
-
-    } 
+async function handleDelete(id) {
+  await api(`/habits/${id}`, { method: "DELETE" })
+  await fetchHabits()
+}
 
     const [isModalOpen,setIsModalOpen] = useState(false)
     const [newHabitName,setNewHabitName] = useState('')
 
     
-    async function handleAddHabit() {
-        if(!newHabitName.trim()) return
-        const {data: {user}} = await supabase.auth.getUser()
-        // const newHabit  = {
-        //     id: Date.now(),
-        //     name: newHabitName,
-        //     color:"#A78BFA",
-        //     streak:0,
-        //     rate: 0
-        // }
-        
-        await supabase.from('habits').insert({
-                name: newHabitName,
-                color: "#A78BFA",
-                user_id : user.id,
-                streak: 0,
-                rate: 0
-            })
-            
-    
-    
-        await  fetchHabits()
-
-        setIsModalOpen(false)
-        setNewHabitName("")
-
-    }
+async function handleAddHabit() {
+  if (!newHabitName.trim()) return
+  await api("/habits", {
+    method: "POST",
+    body: { name: newHabitName, color: "#A78BFA" },
+  })
+  await fetchHabits()
+  setIsModalOpen(false)
+  setNewHabitName("")
+}
 
     return (
         <div className="all-habits-page">
