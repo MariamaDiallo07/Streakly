@@ -3,8 +3,8 @@
 A habit tracker where you build habits, track streaks, earn XP and level up.
 Full stack project: React frontend and Node.js/Express backend, with JWT authentication and PostgreSQL through Prisma.
 
-**Live demo:** [add the Vercel URL]
-**API health check:** [add the Render URL]/api/health
+**Live demo:** https://streakly-nine.vercel.app
+**API health check:** https://streakly-api-1rju.onrender.com/api/health
 
 ## Features
 
